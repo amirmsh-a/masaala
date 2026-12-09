@@ -128,6 +128,7 @@ canvas.sig.off{border-style:solid;border-color:var(--line);cursor:not-allowed;ba
   <div class="nav" id="nav" hidden>
     <button data-p="list" class="on">المساءلات</button>
     <button data-p="users" id="navUsers" hidden>المستخدمون</button>
+    <button data-p="staff" id="navStaff" hidden>المعلمون</button>
     <button data-p="pass">كلمة المرور</button>
     <button id="bOut">خروج</button>
   </div>
@@ -183,6 +184,21 @@ canvas.sig.off{border-style:solid;border-color:var(--line);cursor:not-allowed;ba
     <div class="err" id="uErr" style="grid-column:1/-1"></div>
   </form>
   <table class="tbl stack"><thead><tr><th>الاسم</th><th>اسم المستخدم</th><th>الصلاحية</th><th>الحالة</th><th></th></tr></thead><tbody id="ub"></tbody></table>
+</div>
+
+<!-- staff -->
+<div class="page" id="pStaff" hidden>
+  <form class="ufrm" id="fStaff">
+    <input type="hidden" id="sid">
+    <div><label class="fl" for="tn">الاسم</label><input class="ti" id="tn" required></div>
+    <div><label class="fl" for="te">الرقم الوظيفي</label><input class="ti" id="te" inputmode="numeric"></div>
+    <div><label class="fl" for="ts">التخصص</label><input class="ti" id="ts"></div>
+    <div><label class="fl" for="tj">العمل الحالي</label><input class="ti" id="tj"></div>
+    <div style="display:flex;gap:6px"><button class="pb" id="sSave">إضافة</button><button type="button" class="pb alt" id="sReset">جديد</button></div>
+    <div class="err" id="sfErr" style="grid-column:1/-1"></div>
+  </form>
+  <div class="tools"><input class="ti" id="sq" placeholder="بحث بالاسم أو الرقم أو العمل" aria-label="بحث في المعلمين"><span id="sCount"></span></div>
+  <table class="tbl stack"><thead><tr><th>الاسم</th><th>الرقم الوظيفي</th><th>التخصص</th><th>العمل الحالي</th><th></th></tr></thead><tbody id="sb"></tbody></table>
 </div>
 
 <!-- password -->
@@ -288,7 +304,7 @@ const SB='https://ejkxyhbrobelwugbqxjk.supabase.co', KEY='sb_publishable_xWZESSO
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const ST={sent:'بانتظار المعلم',answered:'تمت الإفادة',cancelled:'ملغاة'};
-const ERR={AUTH:'انتهت الجلسة، سجّل الدخول من جديد.',FORBIDDEN:'هذه العملية للمدير فقط.',LOGIN:'اسم المستخدم أو كلمة المرور غير صحيحة.',LOCKED:'تم إيقاف الدخول مؤقتًا بعد محاولات خاطئة. حاول بعد 10 دقائق.',BADCODE:'رمز الإعداد غير صحيح.',DONE:'تم إعداد حساب المدير مسبقًا.',WEAK:'كلمة المرور يجب ألا تقل عن 8 أحرف.',USERNAME:'اسم المستخدم 3 أحرف على الأقل.',EXISTS:'اسم المستخدم مستخدم من قبل.',SELF:'لا يمكنك حذف حسابك أو إيقافه أو تغيير صلاحيته.',OLDPASS:'كلمة المرور الحالية غير صحيحة.',NOTFOUND:'السجل غير موجود.',TOOBIG:'حجم البيانات كبير جدًا.',USED:'تم استخدام هذا الرابط من قبل.',EMPTY:'اكتب الإفادة أولًا.',NET:'تعذّر الاتصال بالخادم. تحقق من الإنترنت.'};
+const ERR={AUTH:'انتهت الجلسة، سجّل الدخول من جديد.',FORBIDDEN:'هذه العملية للمدير فقط.',LOGIN:'اسم المستخدم أو كلمة المرور غير صحيحة.',LOCKED:'تم إيقاف الدخول مؤقتًا بعد محاولات خاطئة. حاول بعد 10 دقائق.',BADCODE:'رمز الإعداد غير صحيح.',DONE:'تم إعداد حساب المدير مسبقًا.',WEAK:'كلمة المرور يجب ألا تقل عن 8 أحرف.',USERNAME:'اسم المستخدم 3 أحرف على الأقل.',EXISTS:'اسم المستخدم مستخدم من قبل.',SELF:'لا يمكنك حذف حسابك أو إيقافه أو تغيير صلاحيته.',OLDPASS:'كلمة المرور الحالية غير صحيحة.',NOTFOUND:'السجل غير موجود.',TOOBIG:'حجم البيانات كبير جدًا.',USED:'تم استخدام هذا الرابط من قبل.',EMPTY:'اكتب الإفادة أولًا.',STAFFNAME:'اكتب اسم المعلم.',EMPNO:'الرقم الوظيفي مسجل لمعلم آخر.',NET:'تعذّر الاتصال بالخادم. تحقق من الإنترنت.'};
 const msg=e=>ERR[e&&e.message]||ERR.NET;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let token=null, me=null, cur=null, cases=[], view='';
@@ -305,17 +321,17 @@ function setToken(t){token=t;try{t?localStorage.setItem('msl_token',t):localStor
 const note=$('#note');function say(t){note.textContent=t||''}
 
 /* ---------- views ---------- */
-const VIEWS=['vLogin','vSetup','pList','pUsers','pPass','pEdit','vDone'];
+const VIEWS=['vLogin','vSetup','pList','pUsers','pStaff','pPass','pEdit','vDone'];
 function show(v){
   view=v;say('');
-  const map={login:'vLogin',setup:'vSetup',list:'pList',users:'pUsers',pass:'pPass',edit:'pEdit',teacher:'pEdit',done:'vDone'};
+  const map={login:'vLogin',setup:'vSetup',list:'pList',users:'pUsers',staff:'pStaff',pass:'pPass',edit:'pEdit',teacher:'pEdit',done:'vDone'};
   VIEWS.forEach(id=>$('#'+id).hidden=id!==map[v]);
   $('#nav').hidden=!me||v==='teacher'||v==='done'&&!me;
   $$('#nav [data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===v||(v==='edit'&&b.dataset.p==='list')));
   window.scrollTo(0,0);
   if(v==='edit'||v==='teacher')Object.values(pads).forEach(p=>p.draw());
 }
-$$('#nav [data-p]').forEach(b=>b.addEventListener('click',()=>{const p=b.dataset.p;if(p==='list')loadList();else if(p==='users')loadUsers();else{show(p)}}));
+$$('#nav [data-p]').forEach(b=>b.addEventListener('click',()=>{const p=b.dataset.p;if(p==='list')loadList();else if(p==='users')loadUsers();else if(p==='staff')loadStaffPage();else{show(p)}}));
 $('#bOut').addEventListener('click',async()=>{try{await rpc('masaala_logout',{p_token:token})}catch(e){}setToken(null);me=null;show('login')});
 
 /* ---------- modal ---------- */
@@ -406,7 +422,7 @@ $('#fPass').addEventListener('submit',async e=>{e.preventDefault();$('#pErr').te
   if($('#pn').value!==$('#pn2').value){$('#pErr').textContent='كلمتا المرور غير متطابقتين.';return}
   try{await rpc('masaala_change_password',{p_token:token,p_old:$('#po').value,p_new:$('#pn').value});e.target.reset();say('تم تغيير كلمة المرور.')}
   catch(x){$('#pErr').textContent=msg(x)}});
-function enter(){$('#navUsers').hidden=me.role!=='admin';$('#eDel').hidden=me.role!=='admin';loadList()}
+function enter(){$('#navUsers').hidden=me.role!=='admin';$('#navStaff').hidden=me.role!=='admin';loadStaff();$('#eDel').hidden=me.role!=='admin';loadList()}
 
 /* ---------- list ---------- */
 async function loadList(){show('list');$('#tb').innerHTML='<tr><td colspan="8" class="empty">جارٍ التحميل…</td></tr>';
@@ -462,6 +478,29 @@ $('#ub').addEventListener('click',e=>{const ed=e.target.dataset.e,dl=e.target.da
 $('#fUser').addEventListener('submit',async e=>{e.preventDefault();$('#uErr').textContent='';const id=$('#uid').value?+$('#uid').value:null;
   try{await rpc('masaala_user_save',{p_token:token,p_id:id,p_username:$('#uu').value,p_full_name:$('#un').value,p_password:$('#up').value||null,p_role:$('#ur').value,p_active:$('#ua').value==='1'});resetUser();say(id?'تم حفظ التعديل.':'تمت إضافة المستخدم.');users=await rpc('masaala_users_list',{p_token:token});renderUsers()}
   catch(x){$('#uErr').textContent=msg(x)}});
+
+/* ---------- staff ---------- */
+let staff=[];
+const dlN=document.createElement('datalist');dlN.id='dlName';const dlE=document.createElement('datalist');dlE.id='dlEmp';document.body.append(dlN,dlE);
+{const n=$('[data-k=ename]'),m=$('[data-k=empno]');n.setAttribute('list','dlName');n.placeholder='اختر الاسم';n.autocomplete='off';m.setAttribute('list','dlEmp');m.autocomplete='off';}
+function fillDL(){dlN.innerHTML=staff.map(s=>`<option value="${esc(s.name)}">${esc(s.job)}</option>`).join('');dlE.innerHTML=staff.filter(s=>s.empno).map(s=>`<option value="${esc(s.empno)}">${esc(s.name)}</option>`).join('')}
+async function loadStaff(){try{staff=await rpc('masaala_staff_list',{p_token:token});fillDL()}catch(e){}}
+function pick(s){$('[data-k=ename]').value=s.name;$('[data-k=empno]').value=s.empno;$('[data-k=spec]').value=s.spec;$('[data-k=job]').value=s.job;syncName()}
+$('[data-k=ename]').addEventListener('input',e=>{const s=staff.find(x=>x.name===e.target.value.trim());if(s)pick(s)});
+$('[data-k=empno]').addEventListener('input',e=>{const v=e.target.value.trim();const s=v&&staff.find(x=>x.empno===v);if(s)pick(s)});
+async function loadStaffPage(){show('staff');await loadStaff();renderStaff()}
+function renderStaff(){const q=$('#sq').value.trim();const rows=staff.filter(s=>!q||[s.name,s.empno,s.spec,s.job].some(v=>(v||'').includes(q)));
+  $('#sCount').textContent=rows.length+' من '+staff.length;
+  $('#sb').innerHTML=rows.length?rows.map(s=>`<tr><td data-l="الاسم"><b>${esc(s.name)}</b></td><td data-l="الرقم الوظيفي">${esc(s.empno)}</td><td data-l="التخصص">${esc(s.spec)}</td><td data-l="العمل الحالي">${esc(s.job)}</td><td><button class="pb alt" data-se="${+s.id}" style="min-height:36px">تعديل</button> <button class="pb red" data-sd="${+s.id}" style="min-height:36px">حذف</button></td></tr>`).join(''):'<tr><td colspan="5" class="empty">لا توجد نتائج.</td></tr>'}
+$('#sq').addEventListener('input',renderStaff);
+function resetStaff(){$('#fStaff').reset();$('#sid').value='';$('#sSave').textContent='إضافة';$('#sfErr').textContent=''}
+$('#sReset').addEventListener('click',resetStaff);
+$('#sb').addEventListener('click',e=>{const ed=e.target.dataset.se,dl=e.target.dataset.sd;
+  if(ed){const s=staff.find(x=>x.id==ed);$('#sid').value=s.id;$('#tn').value=s.name;$('#te').value=s.empno;$('#ts').value=s.spec;$('#tj').value=s.job;$('#sSave').textContent='حفظ';window.scrollTo(0,0);$('#tn').focus()}
+  if(dl){const s=staff.find(x=>x.id==dl);modal('حذف '+s.name+'؟','يُحذف من قائمة الاختيار فقط، وتبقى مساءلاته السابقة محفوظة.',[['حذف','red',async()=>{try{await rpc('masaala_staff_delete',{p_token:token,p_id:s.id});await loadStaff();renderStaff();say('تم الحذف.')}catch(x){say(msg(x))}}],['تراجع','alt']])}});
+$('#fStaff').addEventListener('submit',async e=>{e.preventDefault();$('#sfErr').textContent='';const id=$('#sid').value?+$('#sid').value:null;
+  try{await rpc('masaala_staff_save',{p_token:token,p_id:id,p_name:$('#tn').value,p_empno:$('#te').value,p_spec:$('#ts').value,p_job:$('#tj').value});resetStaff();await loadStaff();renderStaff();say(id?'تم حفظ التعديل.':'تمت الإضافة.')}
+  catch(x){$('#sfErr').textContent=msg(x)}});
 
 /* ---------- teacher ---------- */
 function done(t,p,withPdf){show('done');$('#dT').textContent=t;$('#dP').textContent=p;const b=$('#dB');b.innerHTML='';
