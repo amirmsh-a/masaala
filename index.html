@@ -478,7 +478,7 @@ async function teacher(code){
     if(!d.tname.trim()){say('اكتب اسمك.');return}
     if(!d.tsig.length){say('وقّع في خانة التوقيع.');pads.tsig.c.scrollIntoView({block:'center'});return}
     modal('إرسال الإفادة؟','بعد الإرسال لا يمكن التعديل، ويُغلق الرابط.',[['إرسال','',async b=>{b.disabled=true;
-      try{await rpc('masaala_teacher_submit',{p_code:code,p_reply:d});done('تم إرسال إفادتك','شكرًا لك. وصلت الإفادة إلى إدارة المدرسة، وأُغلق الرابط.',true)}
+      try{await rpc('masaala_teacher_submit',{p_code:code,p_reply:d});done('تم إرسال إفادتك','شكرًا لك. وصلت الإفادة إلى إدارة المدرسة، وأُغلق الرابط.',false)}
       catch(x){done(x.message==='USED'?'تم استخدام هذا الرابط':'تعذّر الإرسال',msg(x),false)}}],['تراجع','alt']])};
 }
 
