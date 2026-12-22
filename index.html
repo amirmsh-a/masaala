@@ -82,6 +82,10 @@ canvas.sig.off{border-style:solid;border-color:var(--line);cursor:not-allowed;ba
 .modal textarea{width:100%;height:96px;font:13px monospace;direction:ltr;margin:8px 0}
 
 [hidden]{display:none!important}
+.adt{text-align:left;font-size:14px;margin-top:6px}
+#asheet p.al{font-weight:700;white-space:pre-line}
+#asheet p.al:empty{display:none}
+.av{display:block;text-align:center;padding:4px;min-height:1.9em}
 .card{max-width:420px;margin:8vh auto;background:light-dark(#fff,#18211f);padding:26px;border-radius:14px;box-shadow:0 4px 24px rgba(0,0,0,.12)}
 .card h2{margin:0 0 4px;color:var(--teal);font-family:"IBM Plex Sans Arabic";font-size:22px;text-align:start}
 .card p{margin:0 0 14px;color:light-dark(#4b5755,#a9b5b2);font-size:15px}
@@ -168,7 +172,7 @@ canvas.sig.off{border-style:solid;border-color:var(--line);cursor:not-allowed;ba
     <select class="ti" id="fs" aria-label="الحالة"><option value="">كل الحالات</option><option value="sent">بانتظار المعلم</option><option value="answered">تمت الإفادة</option><option value="cancelled">ملغاة</option></select>
     <button class="pb alt" id="bCsv">تصدير Excel</button>
   </div>
-  <table class="tbl stack"><thead><tr><th>#</th><th>الموظف</th><th>الرقم الوظيفي</th><th>تاريخ المخالفة</th><th>الحالة</th><th>القرار</th><th>أنشأها</th><th>تاريخ الإنشاء</th></tr></thead><tbody id="tb"></tbody></table>
+  <table class="tbl stack"><thead><tr><th>#</th><th>الموظف</th><th>الرقم الوظيفي</th><th>تاريخ المخالفة</th><th>الحالة</th><th>القرار</th><th>الإجراء</th><th>أنشأها</th><th>تاريخ الإنشاء</th></tr></thead><tbody id="tb"></tbody></table>
 </div>
 
 <!-- users -->
@@ -225,6 +229,7 @@ canvas.sig.off{border-style:solid;border-color:var(--line);cursor:not-allowed;ba
       <button class="pb red" id="eDel">حذف</button>
       <span class="st" id="eSt"></span>
     </div>
+    <div class="ebar" id="actBar" hidden><b>الإجراء اللاحق</b><span id="actList" style="display:flex;flex-wrap:wrap;gap:6px;flex:1"></span><button class="pb" id="eAct">إصدار إجراء</button></div>
     <div class="ebar" id="tbar" hidden><b>إفادة الموظف</b><span class="st">اقرأ المخالفة، ثم اكتب إفادتك ووقّع في الأسفل.</span></div>
 <div class="sheet" id="sheet">
   <div class="hd">
@@ -292,6 +297,53 @@ canvas.sig.off{border-style:solid;border-color:var(--line);cursor:not-allowed;ba
   </div>
 </div>
 
+<div id="pAct" hidden>
+  <div class="wrap">
+    <div class="ebar" id="abar">
+      <button class="pb alt" id="aBack">رجوع للمساءلة</button>
+      <button class="pb" id="aSave">حفظ</button>
+      <button class="pb alt" id="aLink">رابط المعلم</button>
+      <button class="pb alt" id="aPdf">تصدير PDF</button>
+      <button class="pb alt" id="aCancel">إلغاء الرابط</button>
+      <button class="pb red" id="aDel">حذف</button>
+      <span class="st" id="aSt"></span>
+    </div>
+    <div class="ebar" id="atbar" hidden><b id="atTitle"></b><span class="st">اقرأ الإجراء، ثم اكتب إفادتك إن وجدت ووقّع في الأسفل.</span></div>
+    <div class="sheet" id="asheet">
+      <div class="hd"></div>
+      <div class="adt">تحريرًا في: <input type="date" class="f in" data-k="adate" data-o="a" aria-label="تاريخ الإجراء"></div>
+      <h2 id="aTitle"></h2>
+      <table class="emp"><thead><tr><th>اسم الموظف</th><th>الرقم الوظيفي</th><th>الوظيفة</th><th>القسم</th></tr></thead><tbody><tr>
+        <td data-l="اسم الموظف"><span class="av" id="aName"></span></td>
+        <td data-l="الرقم الوظيفي"><span class="av" id="aEmp"></span></td>
+        <td data-l="الوظيفة"><span class="av" id="aJob"></span></td>
+        <td data-l="القسم"><input class="f" data-k="dept" data-o="a" aria-label="القسم"></td>
+      </tr></tbody></table>
+      <p class="ln al" id="aSal"></p>
+      <p class="ln al" id="aIntro"></p>
+      <textarea class="f" data-k="points" data-o="a" rows="5" aria-label="النقاط"></textarea>
+      <p class="ln al" id="aNote"></p>
+      <p class="ln al" id="aClose"></p>
+      <p class="ln al">شاكرين ومقدرين لك تجاوبك وتعاونك لتطوير أساليب العمل ....</p>
+      <div class="sec">
+        <h3>إفادة الموظف وتوقيعه</h3>
+        <textarea class="f" data-k="areply" data-o="t" rows="3" aria-label="إفادة الموظف" placeholder="إفادة الموظف (إن وجدت)"></textarea>
+        <div class="row">
+          <div class="grp"><label>اسم الموظف:</label><input class="f" data-k="atname" data-o="t" aria-label="اسم الموظف"></div>
+          <div class="grp" style="flex:0 1 220px"><label>التاريخ:</label><input type="date" class="f" data-k="atdate" data-o="t" aria-label="تاريخ التوقيع"></div>
+        </div>
+        <div class="row"><div class="pad"><label>التوقيع:</label><div class="pbox"><canvas class="sig" data-k="atsig" data-o="t" aria-label="توقيع الموظف"></canvas><span class="hint">وقّع هنا بإصبعك أو بالفأرة</span><button type="button" class="pad-clear">مسح</button></div></div></div>
+      </div>
+      <div class="sec" id="amgr">
+        <h3>مدير المدرسة</h3>
+        <div class="row"><div class="grp"><label>مدير المدرسة:</label><input class="f" data-k="mname" data-o="a" aria-label="مدير المدرسة"></div></div>
+        <div class="row"><div class="pad"><label>التوقيع:</label><div class="pbox"><canvas class="sig" data-k="amsig" data-o="a" aria-label="توقيع مدير المدرسة"></canvas><span class="hint">توقيع مدير المدرسة</span><button type="button" class="pad-clear">مسح</button></div></div></div>
+      </div>
+    </div>
+    <div class="sb" id="asb" hidden><button class="pb" id="aSend">إرسال الإفادة والتوقيع</button></div>
+  </div>
+</div>
+
 <div class="done" id="vDone" hidden><h2 id="dT"></h2><p id="dP"></p><div class="sb" id="dB"></div></div>
 
 <div class="cover" id="cover"><div id="coverIn"></div></div>
@@ -304,7 +356,7 @@ const SB='https://ejkxyhbrobelwugbqxjk.supabase.co', KEY='sb_publishable_xWZESSO
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const ST={sent:'بانتظار المعلم',answered:'تمت الإفادة',cancelled:'ملغاة'};
-const ERR={AUTH:'انتهت الجلسة، سجّل الدخول من جديد.',FORBIDDEN:'هذه العملية للمدير فقط.',LOGIN:'اسم المستخدم أو كلمة المرور غير صحيحة.',LOCKED:'تم إيقاف الدخول مؤقتًا بعد محاولات خاطئة. حاول بعد 10 دقائق.',BADCODE:'رمز الإعداد غير صحيح.',DONE:'تم إعداد حساب المدير مسبقًا.',WEAK:'كلمة المرور يجب ألا تقل عن 8 أحرف.',USERNAME:'اسم المستخدم 3 أحرف على الأقل.',EXISTS:'اسم المستخدم مستخدم من قبل.',SELF:'لا يمكنك حذف حسابك أو إيقافه أو تغيير صلاحيته.',OLDPASS:'كلمة المرور الحالية غير صحيحة.',NOTFOUND:'السجل غير موجود.',TOOBIG:'حجم البيانات كبير جدًا.',USED:'تم استخدام هذا الرابط من قبل.',EMPTY:'اكتب الإفادة أولًا.',STAFFNAME:'اكتب اسم المعلم.',EMPNO:'الرقم الوظيفي مسجل لمعلم آخر.',NET:'تعذّر الاتصال بالخادم. تحقق من الإنترنت.'};
+const ERR={AUTH:'انتهت الجلسة، سجّل الدخول من جديد.',FORBIDDEN:'هذه العملية للمدير فقط.',LOGIN:'اسم المستخدم أو كلمة المرور غير صحيحة.',LOCKED:'تم إيقاف الدخول مؤقتًا بعد محاولات خاطئة. حاول بعد 10 دقائق.',BADCODE:'رمز الإعداد غير صحيح.',DONE:'تم إعداد حساب المدير مسبقًا.',WEAK:'كلمة المرور يجب ألا تقل عن 8 أحرف.',USERNAME:'اسم المستخدم 3 أحرف على الأقل.',EXISTS:'اسم المستخدم مستخدم من قبل.',SELF:'لا يمكنك حذف حسابك أو إيقافه أو تغيير صلاحيته.',OLDPASS:'كلمة المرور الحالية غير صحيحة.',NOTFOUND:'السجل غير موجود.',TOOBIG:'حجم البيانات كبير جدًا.',USED:'تم استخدام هذا الرابط من قبل.',EMPTY:'اكتب الإفادة أولًا.',STAFFNAME:'اكتب اسم المعلم.',EMPNO:'الرقم الوظيفي مسجل لمعلم آخر.',NOTANSWERED:'لا يمكن إصدار إجراء قبل إفادة المعلم في المساءلة.',NOSIG:'وقّع في خانة التوقيع.',TYPE:'نوع الإجراء غير صحيح.',NET:'تعذّر الاتصال بالخادم. تحقق من الإنترنت.'};
 const msg=e=>ERR[e&&e.message]||ERR.NET;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let token=null, me=null, cur=null, cases=[], view='';
@@ -321,15 +373,15 @@ function setToken(t){token=t;try{t?localStorage.setItem('msl_token',t):localStor
 const note=$('#note');function say(t){note.textContent=t||''}
 
 /* ---------- views ---------- */
-const VIEWS=['vLogin','vSetup','pList','pUsers','pStaff','pPass','pEdit','vDone'];
+const VIEWS=['vLogin','vSetup','pList','pUsers','pStaff','pPass','pEdit','pAct','vDone'];
 function show(v){
   view=v;say('');
-  const map={login:'vLogin',setup:'vSetup',list:'pList',users:'pUsers',staff:'pStaff',pass:'pPass',edit:'pEdit',teacher:'pEdit',done:'vDone'};
+  const map={login:'vLogin',setup:'vSetup',list:'pList',users:'pUsers',staff:'pStaff',act:'pAct',tact:'pAct',pass:'pPass',edit:'pEdit',teacher:'pEdit',done:'vDone'};
   VIEWS.forEach(id=>$('#'+id).hidden=id!==map[v]);
   $('#nav').hidden=!me||v==='teacher'||v==='done'&&!me;
-  $$('#nav [data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===v||(v==='edit'&&b.dataset.p==='list')));
+  $$('#nav [data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===v||((v==='edit'||v==='act')&&b.dataset.p==='list')));
   window.scrollTo(0,0);
-  if(v==='edit'||v==='teacher')Object.values(pads).forEach(p=>p.draw());
+  if(['edit','teacher','act','tact'].includes(v))Object.values(pads).forEach(p=>p.draw());
 }
 $$('#nav [data-p]').forEach(b=>b.addEventListener('click',()=>{const p=b.dataset.p;if(p==='list')loadList();else if(p==='users')loadUsers();else if(p==='staff')loadStaffPage();else{show(p)}}));
 $('#bOut').addEventListener('click',async()=>{try{await rpc('masaala_logout',{p_token:token})}catch(e){}setToken(null);me=null;show('login')});
@@ -384,8 +436,7 @@ const fmt=v=>{if(!v)return '';const[y,m,d]=String(v).slice(0,10).split('-');retu
 const fdt=v=>v?new Date(v).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{year:'numeric',month:'2-digit',day:'2-digit'}):'';
 
 /* ---------- PDF ---------- */
-async function pdfBlob(){
-  const src=$('#sheet');const host=document.createElement('div');host.className='pdf';host.style.cssText='position:fixed;top:0;left:-10000px;width:794px;background:#fff';
+async function pdfBlob(src){src=src||$('#sheet');const host=document.createElement('div');host.className='pdf';host.style.cssText='position:fixed;top:0;left:-10000px;width:794px;background:#fff';
   const cl=src.cloneNode(true);cl.removeAttribute('id');host.append(cl);
   const so=[...src.querySelectorAll('[data-k]')],co=[...cl.querySelectorAll('[data-k]')];
   so.forEach((el,i)=>{const c=co[i];if(!c)return;let r;
@@ -404,10 +455,10 @@ async function pdfBlob(){
     return pdf.output('blob')}finally{host.remove()}
 }
 function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-async function exportPdf(){
+async function exportPdf(src,name){
   if(!window.html2canvas||!window.jspdf){say('تعذّر تحميل أداة PDF. تحقق من الاتصال.');return}
   busy('جارٍ إنشاء ملف PDF…');
-  try{saveBlob(await pdfBlob(),'مساءلة - '+($('[data-k=ename]').value.trim()||'موظف')+'.pdf')}catch(e){say('حدث خطأ أثناء إنشاء PDF.')}finally{unbusy()}
+  try{saveBlob(await pdfBlob(src),name||('مساءلة - '+($('[data-k=ename]').value.trim()||'موظف')+'.pdf'))}catch(e){say('حدث خطأ أثناء إنشاء PDF.')}finally{unbusy()}
 }
 
 /* ---------- auth ---------- */
@@ -425,24 +476,24 @@ $('#fPass').addEventListener('submit',async e=>{e.preventDefault();$('#pErr').te
 function enter(){$('#navUsers').hidden=me.role!=='admin';$('#navStaff').hidden=me.role!=='admin';loadStaff();$('#eDel').hidden=me.role!=='admin';loadList()}
 
 /* ---------- list ---------- */
-async function loadList(){show('list');$('#tb').innerHTML='<tr><td colspan="8" class="empty">جارٍ التحميل…</td></tr>';
+async function loadList(){show('list');$('#tb').innerHTML='<tr><td colspan="9" class="empty">جارٍ التحميل…</td></tr>';
   try{cases=await rpc('masaala_case_list',{p_token:token});renderList()}catch(e){$('#tb').innerHTML='';say(msg(e))}}
 function filtered(){const q=$('#q').value.trim(),s=$('#fs').value;return cases.filter(c=>(!s||c.status===s)&&(!q||(c.ename||'').includes(q)||(c.empno||'').includes(q)))}
 function renderList(){const rows=filtered();
-  $('#tb').innerHTML=rows.length?rows.map(c=>`<tr class="clk" data-id="${+c.id}"><td data-l="#">${+c.id}</td><td data-l="الموظف"><b>${esc(c.ename)||'—'}</b></td><td data-l="الرقم الوظيفي">${esc(c.empno)}</td><td data-l="تاريخ المخالفة">${esc(fmt(c.vdate))}</td><td data-l="الحالة"><span class="tag s-${esc(c.status)}">${esc(ST[c.status])}</span></td><td data-l="القرار">${c.decision==='ok'?'العذر مقبول':c.decision==='rule'?'يطبق النظام':''}</td><td data-l="أنشأها">${esc(c.by)}</td><td data-l="تاريخ الإنشاء">${esc(fdt(c.created_at))}</td></tr>`).join('')
-   :`<tr><td colspan="8" class="empty">${cases.length?'لا توجد نتائج مطابقة.':'لا توجد مساءلات بعد. ابدأ بـ «مساءلة جديدة».'}</td></tr>`}
+  $('#tb').innerHTML=rows.length?rows.map(c=>`<tr class="clk" data-id="${+c.id}"><td data-l="#">${+c.id}</td><td data-l="الموظف"><b>${esc(c.ename)||'—'}</b></td><td data-l="الرقم الوظيفي">${esc(c.empno)}</td><td data-l="تاريخ المخالفة">${esc(fmt(c.vdate))}</td><td data-l="الحالة"><span class="tag s-${esc(c.status)}">${esc(ST[c.status])}</span></td><td data-l="القرار">${c.decision==='ok'?'العذر مقبول':c.decision==='rule'?'يطبق النظام':''}</td><td data-l="الإجراء">${c.act&&AT[c.act.type]?esc(AT[c.act.type].t)+(c.act.status==='sent'?' (بانتظار المعلم)':''):''}</td><td data-l="أنشأها">${esc(c.by)}</td><td data-l="تاريخ الإنشاء">${esc(fdt(c.created_at))}</td></tr>`).join('')
+   :`<tr><td colspan="9" class="empty">${cases.length?'لا توجد نتائج مطابقة.':'لا توجد مساءلات بعد. ابدأ بـ «مساءلة جديدة».'}</td></tr>`}
 $('#q').addEventListener('input',renderList);$('#fs').addEventListener('change',renderList);
 $('#tb').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(tr)openCase(+tr.dataset.id)});
-$('#bCsv').addEventListener('click',()=>{const rows=filtered();const H=['#','الموظف','الرقم الوظيفي','العمل الحالي','تاريخ المخالفة','الحالة','القرار','أنشأها','تاريخ الإنشاء','تاريخ الإفادة','رابط المعلم'];
+$('#bCsv').addEventListener('click',()=>{const rows=filtered();const H=['#','الموظف','الرقم الوظيفي','العمل الحالي','تاريخ المخالفة','الحالة','القرار','الإجراء','أنشأها','تاريخ الإنشاء','تاريخ الإفادة','رابط المعلم'];
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const csv='﻿'+[H,...rows.map(c=>[c.id,c.ename,c.empno,c.job,fmt(c.vdate),ST[c.status],c.decision==='ok'?'العذر مقبول':c.decision==='rule'?'يطبق النظام':'',c.by,fdt(c.created_at),fdt(c.answered_at),c.status==='sent'?link(c.code):''])].map(r=>r.map(q).join(',')).join('\r\n');
+  const csv='﻿'+[H,...rows.map(c=>[c.id,c.ename,c.empno,c.job,fmt(c.vdate),ST[c.status],c.decision==='ok'?'العذر مقبول':c.decision==='rule'?'يطبق النظام':'',c.act&&AT[c.act.type]?AT[c.act.type].t:'',c.by,fdt(c.created_at),fdt(c.answered_at),c.status==='sent'?link(c.code):''])].map(r=>r.map(q).join(',')).join('\r\n');
   saveBlob(new Blob([csv],{type:'text/csv'}),'المساءلات '+today()+'.csv')});
 
 /* ---------- editor ---------- */
 const link=code=>location.origin+location.pathname+'?c='+code;
-function newCase(){cur={id:null,status:null,code:null};fill({});$('[data-k=vdate]').value=today();$('[data-k=vdate]').dispatchEvent(new Event('change'));edMode()}
+function newCase(){cur={id:null,status:null,code:null};$('#actBar').hidden=true;fill({});$('[data-k=vdate]').value=today();$('[data-k=vdate]').dispatchEvent(new Event('change'));edMode()}
 $('#bNew').addEventListener('click',newCase);
-async function openCase(id){busy('جارٍ الفتح…');try{const r=await rpc('masaala_case_get',{p_token:token,p_id:id});cur=r;fill(Object.assign({},r.data,r.reply||{}));edMode()}catch(e){say(msg(e))}finally{unbusy()}}
+async function openCase(id){busy('جارٍ الفتح…');try{const r=await rpc('masaala_case_get',{p_token:token,p_id:id});cur=r;fill(Object.assign({},r.data,r.reply||{}));edMode();renderActs()}catch(e){say(msg(e))}finally{unbusy()}}
 function edMode(){show('edit');$('#ebar').hidden=false;$('#tbar').hidden=true;$('#tsb').hidden=true;$('#mgr').hidden=false;
   lock(['a']);const s=cur.status;
   $('#eLink').hidden=s!=='sent';$('#eCancel').hidden=s!=='sent';$('#eDel').hidden=!cur.id||me.role!=='admin';
@@ -450,17 +501,17 @@ function edMode(){show('edit');$('#ebar').hidden=false;$('#tbar').hidden=true;$(
   $('#eSt').innerHTML=cur.id?`مساءلة رقم ${+cur.id} — <span class="tag s-${esc(s)}">${esc(ST[s])}</span>`:'مساءلة جديدة';
   Object.values(pads).forEach(p=>p.draw())}
 $('#eBack').addEventListener('click',loadList);
-$('#ePdf').addEventListener('click',exportPdf);
+$('#ePdf').addEventListener('click',()=>exportPdf());
 $('#eSave').addEventListener('click',async e=>{const d=collect('a');
   if(!d.ename.trim()){say('اكتب اسم الموظف أولًا.');$('[data-k=ename]').focus();return}
   e.target.disabled=true;
   try{if(cur.id){await rpc('masaala_case_update',{p_token:token,p_id:cur.id,p_data:d});say('تم الحفظ.')}
     else{const r=await rpc('masaala_case_create',{p_token:token,p_data:d});cur={id:r.id,code:r.code,status:'sent'};edMode();showLink(r.code)}}
   catch(x){say(msg(x))}finally{e.target.disabled=false}});
-function showLink(code){const u=link(code);const box=document.createElement('div');
+function showLink(code,what){what=what||'المساءلة';const u=link(code);const box=document.createElement('div');
   const p=document.createElement('p');p.textContent='أرسل هذا الرابط للمعلم. يعمل مرة واحدة فقط، ويُغلق بعد إرسال الإفادة.';
   const lb=document.createElement('div');lb.className='linkbox';lb.textContent=u;box.append(p,lb);
-  const txt='السلام عليكم، نأمل الاطلاع على المساءلة وكتابة الإفادة والتوقيع عبر الرابط: '+u;
+  const txt='السلام عليكم، نأمل الاطلاع على '+what+' وكتابة الإفادة والتوقيع عبر الرابط: '+u;
   modal('رابط المعلم',box,[['نسخ الرابط','',async b=>{try{await navigator.clipboard.writeText(u);b.textContent='تم النسخ ✓'}catch(e){b.textContent='انسخه يدويًا'}return true}],['واتساب','alt',{href:'https://wa.me/?text='+encodeURIComponent(txt)}],['إغلاق','alt']])}
 $('#eLink').addEventListener('click',()=>showLink(cur.code));
 $('#eCancel').addEventListener('click',()=>modal('إلغاء رابط المعلم؟','لن يتمكن المعلم من فتح الرابط بعد الإلغاء.',[['إلغاء الرابط','red',async()=>{try{await rpc('masaala_case_cancel',{p_token:token,p_id:cur.id});cur.status='cancelled';edMode();say('تم إلغاء الرابط.')}catch(x){say(msg(x))}}],['تراجع','alt']]));
@@ -502,6 +553,56 @@ $('#fStaff').addEventListener('submit',async e=>{e.preventDefault();$('#sfErr').
   try{await rpc('masaala_staff_save',{p_token:token,p_id:id,p_name:$('#tn').value,p_empno:$('#te').value,p_spec:$('#ts').value,p_job:$('#tj').value});resetStaff();await loadStaff();renderStaff();say(id?'تم حفظ التعديل.':'تمت الإضافة.')}
   catch(x){$('#sfErr').textContent=msg(x)}});
 
+/* ---------- actions ---------- */
+const NOTE='ملاحظة هامة: في حال تكرار المخالفة من الموظف يحق للإدارة اتخاذ الإجراءات القانونية التي تراها مناسبة في حقه حسب لائحة الجزاءات بالشركة.';
+const AT={
+ oral:{t:'تنبيه شفوي',dept:'ابتدائية عرقة بنين وطني',sal:'السلام عليكم ورحمة الله وبركاته ...... أما بعد:',intro:'نعلم جميعًا الدور الكبير الذي يقوم به المعلم لما له من أهمية كبرى في سير العمل وإظهار المدارس بالصورة الجيدة التي نطمح لها جميعًا، ولكن يؤسفنا عدم تنفيذك ما يلي:',note:'',close:'لذا جرى التنبيه شفويًّا .. ونأمل الالتزام لاحقًا ..'},
+ written:{t:'تنبيه خطي',dept:'ابتدائية عرقة عليا بنين وطني',sal:'السلام عليكم ورحمة الله وبركاته ...... أما بعد:',intro:'نعلم جميعًا الدور الكبير الذي يقوم به المعلم لما له من أهمية كبرى في سير العمل وإظهار المدارس بالصورة الجيدة التي نطمح لها جميعًا، ولكن يؤسفنا تكرار الملاحظات عليك بالرغم من أنه سبق تنبيهك شفهيًّا عليها سابقًا، والتي تتحدد في النقاط التالية:',note:'',close:'لذا جرى التنبيه خطيًّا .. ونأمل الالتزام لاحقًا ..'},
+ lift:{t:'لفت نظر',dept:'ابتدائية عليا عرقة بنين وطني',sal:'السلام عليكم ورحمة الله وبركاته وبعد',intro:'يؤسفنا لفت نظرك بسبب بعض الملاحظات بالرغم من التنبيه الذي سبق توجيهه لك بخصوص تلك الملاحظات والموضحة في النقاط التالية:',note:'',close:'آملين تجنب تكرار ذلك والنظر فيما يترتب عليه مستقبلًا، وكلنا ثقة بأن نلقى منكم الاستجابة الفورية.\nودمتم،،،'},
+ warn:{t:'إنذار',dept:'عليا عرقة بنين وطني',sal:'',intro:'سبب الإنذار:',note:NOTE,close:'لذا جرى التنبيه والإنذار .. ونأمل الالتزام لاحقًا ..'},
+ pledge:{t:'تعهد',dept:'ابتدائية عليا عرقة بنين وطني',sal:'.... أتعهد ....',intro:'أتعهد أن ألتزم بجميع الملاحظات التي تم ذكرها، وهذه الملاحظات مضمونها موضح في النقاط التالية:',note:NOTE,close:'لذا جرى التنبيه والتعهد .. ونأمل الالتزام لاحقًا ..'}};
+const AORD=['oral','written','lift','warn','pledge'];
+$('#asheet .hd').replaceWith($('#sheet .hd').cloneNode(true));
+const AS='#asheet [data-k]';
+let acur=null;
+function acollect(owner){const d={};for(const el of $$(AS)){if(owner&&el.dataset.o!==owner)continue;const k=el.dataset.k;d[k]=el.tagName==='CANVAS'?pads[k].strokes:el.value}return d}
+function afill(type,d){const T=AT[type];$('#aTitle').textContent=T.t;$('#atTitle').textContent=T.t;$('#aSal').textContent=T.sal;$('#aIntro').textContent=T.intro;$('#aNote').textContent=T.note;$('#aClose').textContent=T.close;
+  $('#aName').textContent=d.ename||'';$('#aEmp').textContent=d.empno||'';$('#aJob').textContent=d.job||'';
+  for(const el of $$(AS)){const k=el.dataset.k;const v=d[k];if(el.tagName==='CANVAS'){pads[k].strokes=Array.isArray(v)?v:[];pads[k].draw()}else el.value=String(v??'')}}
+function alock(owners){for(const el of $$(AS)){const on=owners.includes(el.dataset.o);if(el.tagName==='CANVAS'){pads[el.dataset.k].off=!on;el.classList.toggle('off',!on);pads[el.dataset.k].draw()}else if(el.type==='date')el.disabled=!on;else el.readOnly=!on}}
+function renderActs(){const ok=cur&&cur.id&&cur.status==='answered';$('#actBar').hidden=!ok;if(!ok)return;
+  const l=cur.actions||[];
+  $('#actList').innerHTML=l.length?l.map(a=>`<button class="pb alt" data-aid="${+a.id}" style="min-height:36px">${esc(AT[a.type]?AT[a.type].t:a.type)} <span class="tag s-${esc(a.status)}">${esc(ST[a.status])}</span></button>`).join(''):'<span>لم يصدر إجراء بعد.</span>'}
+$('#eAct').addEventListener('click',()=>{const box=document.createElement('div');box.style.cssText='display:grid;gap:8px;margin-top:10px';
+  for(const k of AORD){const b=document.createElement('button');b.className='pb alt';b.textContent=AT[k].t;b.onclick=()=>{$('#cover').classList.remove('on');newAction(k)};box.append(b)}
+  modal('اختر الإجراء',box,[['إلغاء','alt']])});
+function newAction(type){const d=cur.data||{};acur={id:null,type,status:null,case_id:cur.id};
+  afill(type,{ename:d.ename,empno:d.empno,job:d.job,dept:AT[type].dept,points:d.vtext||'',mname:d.mname||'د. مشعل بن عمر البقمي',adate:today()});aMode()}
+function aMode(){show('act');$('#abar').hidden=false;$('#atbar').hidden=true;$('#asb').hidden=true;$('#amgr').hidden=false;alock(['a']);const s=acur.status;
+  $('#aLink').hidden=s!=='sent';$('#aCancel').hidden=s!=='sent';$('#aDel').hidden=!acur.id||me.role!=='admin';$('#aPdf').hidden=!acur.id;
+  $('#aSave').textContent=acur.id?'حفظ التعديلات':'حفظ وإنشاء رابط المعلم';
+  $('#aSt').innerHTML=acur.id?`${esc(AT[acur.type].t)} <span class="tag s-${esc(s)}">${esc(ST[s])}</span>`:esc(AT[acur.type].t)+' — جديد';
+  Object.values(pads).forEach(p=>p.draw())}
+$('#actList').addEventListener('click',async e=>{const b=e.target.closest('[data-aid]');if(!b)return;busy('جارٍ الفتح…');
+  try{const r=await rpc('masaala_action_get',{p_token:token,p_id:+b.dataset.aid});acur=r;afill(r.type,Object.assign({},r.data,r.reply||{}));unbusy();aMode()}catch(x){unbusy();say(msg(x))}});
+$('#aBack').addEventListener('click',()=>openCase(acur.case_id));
+$('#aPdf').addEventListener('click',()=>exportPdf($('#asheet'),AT[acur.type].t+' - '+($('#aName').textContent||'موظف')+'.pdf'));
+$('#aSave').addEventListener('click',async e=>{const d=acollect('a');e.target.disabled=true;
+  try{if(acur.id){await rpc('masaala_action_update',{p_token:token,p_id:acur.id,p_data:d});say('تم الحفظ.')}
+    else{const r=await rpc('masaala_action_create',{p_token:token,p_case:acur.case_id,p_type:acur.type,p_data:d});acur={id:r.id,code:r.code,status:'sent',type:acur.type,case_id:acur.case_id};aMode();showLink(r.code,AT[acur.type].t)}}
+  catch(x){say(msg(x))}finally{e.target.disabled=false}});
+$('#aLink').addEventListener('click',()=>showLink(acur.code,AT[acur.type].t));
+$('#aCancel').addEventListener('click',()=>modal('إلغاء رابط المعلم؟','لن يتمكن المعلم من فتح الرابط بعد الإلغاء.',[['إلغاء الرابط','red',async()=>{try{await rpc('masaala_action_cancel',{p_token:token,p_id:acur.id});acur.status='cancelled';aMode();say('تم إلغاء الرابط.')}catch(x){say(msg(x))}}],['تراجع','alt']]));
+$('#aDel').addEventListener('click',()=>modal('حذف الإجراء نهائيًا؟','سيُحذف الإجراء وتوقيع المعلم عليه ولا يمكن استرجاعهما.',[['حذف','red',async()=>{try{await rpc('masaala_action_delete',{p_token:token,p_id:acur.id});openCase(acur.case_id)}catch(x){say(msg(x))}}],['تراجع','alt']]));
+function tAction(code,r){afill(r.type,r.data);$('[data-k=atname]').value=r.data.ename||'';$('[data-k=atdate]').value=today();
+  show('tact');$('#abar').hidden=true;$('#atbar').hidden=false;$('#asb').hidden=false;$('#amgr').hidden=true;alock(['t']);
+  $('#aSend').onclick=()=>{const d=acollect('t');
+    if(!d.atname.trim()){say('اكتب اسمك.');return}
+    if(!d.atsig.length){say('وقّع في خانة التوقيع.');pads.atsig.c.scrollIntoView({block:'center'});return}
+    modal('إرسال الإفادة والتوقيع؟','بعد الإرسال لا يمكن التعديل، ويُغلق الرابط.',[['إرسال','',async b=>{b.disabled=true;
+      try{await rpc('masaala_action_submit',{p_code:code,p_reply:d});done('تم الإرسال','شكرًا لك. وصل توقيعك إلى إدارة المدرسة، وأُغلق الرابط.',false)}
+      catch(x){done(x.message==='USED'?'تم استخدام هذا الرابط':'تعذّر الإرسال',msg(x),false)}}],['تراجع','alt']])}}
+
 /* ---------- teacher ---------- */
 function done(t,p,withPdf){show('done');$('#dT').textContent=t;$('#dP').textContent=p;const b=$('#dB');b.innerHTML='';
   if(withPdf){const x=document.createElement('button');x.className='pb';x.textContent='تحميل نسخة PDF';x.onclick=async()=>{$('#pEdit').hidden=false;$('#pEdit').style.cssText='position:fixed;left:-10000px;top:0;width:900px';Object.values(pads).forEach(p=>p.draw());await exportPdf();$('#pEdit').hidden=true;$('#pEdit').style.cssText=''};b.append(x)}}
@@ -510,6 +611,7 @@ async function teacher(code){
   try{r=await rpc('masaala_teacher_get',{p_code:code})}catch(e){unbusy();done('تعذّر الفتح',msg(e));return}
   unbusy();
   if(r.status!=='sent'){done(r.status==='answered'?'تم استخدام هذا الرابط':r.status==='cancelled'?'تم إلغاء هذا الرابط':'الرابط غير صحيح',r.status==='answered'?'أُرسلت الإفادة على هذه المساءلة مسبقًا، ولا يمكن استخدام الرابط مرة أخرى.':'راجع وكيل المدرسة للحصول على رابط صحيح.');return}
+  if(r.kind==='action'){tAction(code,r);return}
   fill(r.data);$('[data-k=tname]').value=r.data.ename||'';$('[data-k=tdate]').value=today();
   show('teacher');$('#ebar').hidden=true;$('#tbar').hidden=false;$('#tsb').hidden=false;$('#mgr').hidden=true;lock(['t']);
   $('#tSend').onclick=()=>{const d=collect('t');
