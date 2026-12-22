@@ -308,7 +308,7 @@ canvas.sig.off{border-style:solid;border-color:var(--line);cursor:not-allowed;ba
       <button class="pb red" id="aDel">حذف</button>
       <span class="st" id="aSt"></span>
     </div>
-    <div class="ebar" id="atbar" hidden><b id="atTitle"></b><span class="st">اقرأ الإجراء، ثم اكتب إفادتك إن وجدت ووقّع في الأسفل.</span></div>
+    <div class="ebar" id="atbar" hidden><b id="atTitle"></b><span class="st">اقرأ الإجراء، ثم وقّع في الأسفل.</span></div>
     <div class="sheet" id="asheet">
       <div class="hd"></div>
       <div class="adt">تحريرًا في: <input type="date" class="f in" data-k="adate" data-o="a" aria-label="تاريخ الإجراء"></div>
@@ -326,8 +326,7 @@ canvas.sig.off{border-style:solid;border-color:var(--line);cursor:not-allowed;ba
       <p class="ln al" id="aClose"></p>
       <p class="ln al">شاكرين ومقدرين لك تجاوبك وتعاونك لتطوير أساليب العمل ....</p>
       <div class="sec">
-        <h3>إفادة الموظف وتوقيعه</h3>
-        <textarea class="f" data-k="areply" data-o="t" rows="3" aria-label="إفادة الموظف" placeholder="إفادة الموظف (إن وجدت)"></textarea>
+        <h3>توقيع الموظف</h3>
         <div class="row">
           <div class="grp"><label>اسم الموظف:</label><input class="f" data-k="atname" data-o="t" aria-label="اسم الموظف"></div>
           <div class="grp" style="flex:0 1 220px"><label>التاريخ:</label><input type="date" class="f" data-k="atdate" data-o="t" aria-label="تاريخ التوقيع"></div>
@@ -340,7 +339,7 @@ canvas.sig.off{border-style:solid;border-color:var(--line);cursor:not-allowed;ba
         <div class="row"><div class="pad"><label>التوقيع:</label><div class="pbox"><canvas class="sig" data-k="amsig" data-o="a" aria-label="توقيع مدير المدرسة"></canvas><span class="hint">توقيع مدير المدرسة</span><button type="button" class="pad-clear">مسح</button></div></div></div>
       </div>
     </div>
-    <div class="sb" id="asb" hidden><button class="pb" id="aSend">إرسال الإفادة والتوقيع</button></div>
+    <div class="sb" id="asb" hidden><button class="pb" id="aSend">إرسال التوقيع</button></div>
   </div>
 </div>
 
@@ -509,9 +508,9 @@ $('#eSave').addEventListener('click',async e=>{const d=collect('a');
     else{const r=await rpc('masaala_case_create',{p_token:token,p_data:d});cur={id:r.id,code:r.code,status:'sent'};edMode();showLink(r.code)}}
   catch(x){say(msg(x))}finally{e.target.disabled=false}});
 function showLink(code,what){what=what||'المساءلة';const u=link(code);const box=document.createElement('div');
-  const p=document.createElement('p');p.textContent='أرسل هذا الرابط للمعلم. يعمل مرة واحدة فقط، ويُغلق بعد إرسال الإفادة.';
+  const p=document.createElement('p');p.textContent='أرسل هذا الرابط للمعلم. يعمل مرة واحدة فقط، ويُغلق بعد أن يرسل المعلم.';
   const lb=document.createElement('div');lb.className='linkbox';lb.textContent=u;box.append(p,lb);
-  const txt='السلام عليكم، نأمل الاطلاع على '+what+' وكتابة الإفادة والتوقيع عبر الرابط: '+u;
+  const txt='السلام عليكم، نأمل الاطلاع على '+what+(what==='المساءلة'?' وكتابة الإفادة والتوقيع':' والتوقيع عليه')+' عبر الرابط: '+u;
   modal('رابط المعلم',box,[['نسخ الرابط','',async b=>{try{await navigator.clipboard.writeText(u);b.textContent='تم النسخ ✓'}catch(e){b.textContent='انسخه يدويًا'}return true}],['واتساب','alt',{href:'https://wa.me/?text='+encodeURIComponent(txt)}],['إغلاق','alt']])}
 $('#eLink').addEventListener('click',()=>showLink(cur.code));
 $('#eCancel').addEventListener('click',()=>modal('إلغاء رابط المعلم؟','لن يتمكن المعلم من فتح الرابط بعد الإلغاء.',[['إلغاء الرابط','red',async()=>{try{await rpc('masaala_case_cancel',{p_token:token,p_id:cur.id});cur.status='cancelled';edMode();say('تم إلغاء الرابط.')}catch(x){say(msg(x))}}],['تراجع','alt']]));
@@ -599,7 +598,7 @@ function tAction(code,r){afill(r.type,r.data);$('[data-k=atname]').value=r.data.
   $('#aSend').onclick=()=>{const d=acollect('t');
     if(!d.atname.trim()){say('اكتب اسمك.');return}
     if(!d.atsig.length){say('وقّع في خانة التوقيع.');pads.atsig.c.scrollIntoView({block:'center'});return}
-    modal('إرسال الإفادة والتوقيع؟','بعد الإرسال لا يمكن التعديل، ويُغلق الرابط.',[['إرسال','',async b=>{b.disabled=true;
+    modal('إرسال التوقيع؟','بعد الإرسال لا يمكن التعديل، ويُغلق الرابط.',[['إرسال','',async b=>{b.disabled=true;
       try{await rpc('masaala_action_submit',{p_code:code,p_reply:d});done('تم الإرسال','شكرًا لك. وصل توقيعك إلى إدارة المدرسة، وأُغلق الرابط.',false)}
       catch(x){done(x.message==='USED'?'تم استخدام هذا الرابط':'تعذّر الإرسال',msg(x),false)}}],['تراجع','alt']])}}
 
